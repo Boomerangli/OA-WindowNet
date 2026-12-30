@@ -1,0 +1,31 @@
+{
+  "azimuth": "Window",
+  "changed_angles_vs_Track": 596290,
+  "changed_distances_vs_Window": 564749,
+  "classes": 13,
+  "fixed": "Track and Routed angles agree exactly. Routed and Window distances agree exactly.",
+  "fold": 4,
+  "indices": "Track = Routed = Window",
+  "manifest": "bcaac1f948d8d38b7ac22100f8da18b57c4f380acfdc3828c0f59f114334f3bf",
+  "meters": "Track",
+  "nclips": 13786,
+  "no_refit": true,
+  "policies": [
+    "full_50_frames",
+    "official_compat"
+  ],
+  "post_hoc": true,
+  "prediction_sha256": {
+    "Routed": "5c201b098fbed7203539797df8ea7f2de8784023932dbf2f155f4dff6dc773ac",
+    "TAWLOnly": "9f24c9af10a8754fea3999924145ddae3253584b8f97045d7bcb06e57a37c823",
+    "Track": "9d625f3c4738846d6af93c76b097f7d0ba9907c3fe23c00dc2fa1db7f9e8cb61",
+    "Window": "5cb2752c18d8623c9d2320c0aac9192ef2c670ab84948ffccd25dc57c4982dbc"
+  },
+  "source_archives": {
+    "predictions.tar.gz": "e21c18e2a670eaf3089b6920efc653a05b149c5c1050fc4cc271a6591fd05f8c",
+    "project-source-results.tar.gz": "334a231201bd79c9b01505d31cf820f388efcc154c44da4a5d6fb4e1a441ddef",
+    "proxy.tar.gz": "e9f881326402669bfbcfa0fe3d7b7da920ccd64f43139fc0d56437248a436fed"
+  },
+  "source_prediction_count": 759282,
+  "variant": "TAWLOnly"
+}

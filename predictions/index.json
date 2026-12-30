@@ -1,0 +1,17 @@
+{
+  "sha256": {
+    "fold4.npz": "b0aa70d863eb5f222b5d6c19708877e16fd04aeb0413b29ae5d2abf2daee9937",
+    "fold4.tsv": "cac33e238f6ffb4bf107c97ca6be871ea0de67ef4c7c4e5a8304da3fe99398a9"
+  },
+  "clip_count": 13786,
+  "event_frames": 759282,
+  "fold": 4,
+  "source_sha256": {
+    "Routed": "5c201b098fbed7203539797df8ea7f2de8784023932dbf2f155f4dff6dc773ac",
+    "TAWLOnly": "9f24c9af10a8754fea3999924145ddae3253584b8f97045d7bcb06e57a37c823",
+    "Track": "9d625f3c4738846d6af93c76b097f7d0ba9907c3fe23c00dc2fa1db7f9e8cb61",
+    "Window": "5cb2752c18d8623c9d2320c0aac9192ef2c670ab84948ffccd25dc57c4982dbc"
+  },
+  "split_sha256": "bcaac1f948d8d38b7ac22100f8da18b57c4f380acfdc3828c0f59f114334f3bf",
+  "quantization": "np.rint after float64 conversion; integer degrees and cm"
+}

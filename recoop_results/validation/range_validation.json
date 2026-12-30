@@ -1,0 +1,722 @@
+{
+  "version": "full-fold3-acoustic-distance-v1",
+  "sklearn": "1.9.1",
+  "seed": 202512,
+  "protocol": "three_grouped_splits_by_training_room",
+  "n_clips": 16214,
+  "subset_clips": 5051,
+  "n_rooms": 9,
+  "n_eligible": 833091,
+  "n_common": 828755,
+  "n_full": 828755,
+  "features": 91,
+  "max_events": 200000,
+  "train_events": 200000,
+  "support": [
+    54511,
+    55759,
+    2781,
+    6390,
+    9682,
+    20167,
+    12471,
+    4313,
+    22726,
+    5251,
+    4061,
+    1470,
+    418
+  ],
+  "selected_trees": 80,
+  "selected_name": "teacher_80",
+  "objective_by_trees": {
+    "48": 0.94223600454998,
+    "80": 0.9172979661028173
+  },
+  "selection": "0.8 * room-macro RDE / median RDE + 0.2 * room-macro MAE / median MAE",
+  "folds": [
+    {
+      "held_rooms": [
+        "sony / 22",
+        "tau / 13",
+        "tau / 9"
+      ],
+      "train_clips": 10446,
+      "held_clips": 5768,
+      "subset_train_clips": 3009,
+      "fit_events": 200000,
+      "subset_fit_events": 46540,
+      "eligible_events": 253894,
+      "supported_events": 253894
+    },
+    {
+      "held_rooms": [
+        "tau / 12",
+        "tau / 14",
+        "tau / 7"
+      ],
+      "train_clips": 11391,
+      "held_clips": 4823,
+      "subset_train_clips": 4447,
+      "fit_events": 200000,
+      "subset_fit_events": 52658,
+      "eligible_events": 262811,
+      "supported_events": 262811
+    },
+    {
+      "held_rooms": [
+        "sony / 21",
+        "tau / 4",
+        "tau / 6"
+      ],
+      "train_clips": 10591,
+      "held_clips": 5623,
+      "subset_train_clips": 2646,
+      "fit_events": 200000,
+      "subset_fit_events": 50072,
+      "eligible_events": 316386,
+      "supported_events": 312050
+    }
+  ],
+  "rooms": [
+    {
+      "room": "sony / 21",
+      "eligible_events": 188809,
+      "available": {
+        "class_median": {
+          "events": 184473,
+          "classes": 9,
+          "macro_rde": 0.32666053256822386,
+          "macro_mae_m": 0.7238742712309173,
+          "pooled_rde": 0.2535336817592392
+        },
+        "teacher_48": {
+          "events": 184473,
+          "classes": 9,
+          "macro_rde": 0.29523618260467877,
+          "macro_mae_m": 0.6922010403189669,
+          "pooled_rde": 0.19743661745694716
+        },
+        "teacher_80": {
+          "events": 184473,
+          "classes": 9,
+          "macro_rde": 0.2857164560052324,
+          "macro_mae_m": 0.6703630131449355,
+          "pooled_rde": 0.1886105375822826
+        }
+      },
+      "common": {
+        "class_median": {
+          "events": 184473,
+          "classes": 9,
+          "macro_rde": 0.32666053256822386,
+          "macro_mae_m": 0.7238742712309173,
+          "pooled_rde": 0.2535336817592392
+        },
+        "subset_energy": {
+          "events": 184473,
+          "classes": 9,
+          "macro_rde": 0.3037072049831499,
+          "macro_mae_m": 0.6942348226947506,
+          "pooled_rde": 0.20058188207548833
+        },
+        "teacher_48": {
+          "events": 184473,
+          "classes": 9,
+          "macro_rde": 0.29523618260467877,
+          "macro_mae_m": 0.6922010403189669,
+          "pooled_rde": 0.19743661745694716
+        },
+        "teacher_80": {
+          "events": 184473,
+          "classes": 9,
+          "macro_rde": 0.2857164560052324,
+          "macro_mae_m": 0.6703630131449355,
+          "pooled_rde": 0.1886105375822826
+        }
+      }
+    },
+    {
+      "room": "sony / 22",
+      "eligible_events": 68744,
+      "available": {
+        "class_median": {
+          "events": 68744,
+          "classes": 10,
+          "macro_rde": 0.2227731392456433,
+          "macro_mae_m": 0.6035951238990366,
+          "pooled_rde": 0.20984418536656038
+        },
+        "teacher_48": {
+          "events": 68744,
+          "classes": 10,
+          "macro_rde": 0.23002433290807725,
+          "macro_mae_m": 0.6274681845514755,
+          "pooled_rde": 0.1969849082437457
+        },
+        "teacher_80": {
+          "events": 68744,
+          "classes": 10,
+          "macro_rde": 0.22499262337994538,
+          "macro_mae_m": 0.6060674777205723,
+          "pooled_rde": 0.19984738893785756
+        }
+      },
+      "common": {
+        "class_median": {
+          "events": 68744,
+          "classes": 10,
+          "macro_rde": 0.2227731392456433,
+          "macro_mae_m": 0.6035951238990366,
+          "pooled_rde": 0.20984418536656038
+        },
+        "subset_energy": {
+          "events": 68744,
+          "classes": 10,
+          "macro_rde": 0.26175963714121353,
+          "macro_mae_m": 0.7437904721220998,
+          "pooled_rde": 0.19778402642527046
+        },
+        "teacher_48": {
+          "events": 68744,
+          "classes": 10,
+          "macro_rde": 0.23002433290807725,
+          "macro_mae_m": 0.6274681845514755,
+          "pooled_rde": 0.1969849082437457
+        },
+        "teacher_80": {
+          "events": 68744,
+          "classes": 10,
+          "macro_rde": 0.22499262337994538,
+          "macro_mae_m": 0.6060674777205723,
+          "pooled_rde": 0.19984738893785756
+        }
+      }
+    },
+    {
+      "room": "tau / 12",
+      "eligible_events": 147758,
+      "available": {
+        "class_median": {
+          "events": 147758,
+          "classes": 7,
+          "macro_rde": 0.2693952133688178,
+          "macro_mae_m": 0.4814001295589891,
+          "pooled_rde": 0.3631686014357302
+        },
+        "teacher_48": {
+          "events": 147758,
+          "classes": 7,
+          "macro_rde": 0.3023132535980055,
+          "macro_mae_m": 0.61992489085494,
+          "pooled_rde": 0.3389173868431684
+        },
+        "teacher_80": {
+          "events": 147758,
+          "classes": 7,
+          "macro_rde": 0.26391145135972327,
+          "macro_mae_m": 0.4911796209910784,
+          "pooled_rde": 0.3343293130986485
+        }
+      },
+      "common": {
+        "class_median": {
+          "events": 147758,
+          "classes": 7,
+          "macro_rde": 0.2693952133688178,
+          "macro_mae_m": 0.4814001295589891,
+          "pooled_rde": 0.3631686014357302
+        },
+        "subset_energy": {
+          "events": 147758,
+          "classes": 7,
+          "macro_rde": 0.3015635002114711,
+          "macro_mae_m": 0.5943919295160506,
+          "pooled_rde": 0.34145131446818067
+        },
+        "teacher_48": {
+          "events": 147758,
+          "classes": 7,
+          "macro_rde": 0.3023132535980055,
+          "macro_mae_m": 0.61992489085494,
+          "pooled_rde": 0.3389173868431684
+        },
+        "teacher_80": {
+          "events": 147758,
+          "classes": 7,
+          "macro_rde": 0.26391145135972327,
+          "macro_mae_m": 0.4911796209910784,
+          "pooled_rde": 0.3343293130986485
+        }
+      }
+    },
+    {
+      "room": "tau / 13",
+      "eligible_events": 122622,
+      "available": {
+        "class_median": {
+          "events": 122622,
+          "classes": 8,
+          "macro_rde": 0.3525123690959271,
+          "macro_mae_m": 0.7931601693063917,
+          "pooled_rde": 0.3463079642604342
+        },
+        "teacher_48": {
+          "events": 122622,
+          "classes": 8,
+          "macro_rde": 0.30419260328589337,
+          "macro_mae_m": 0.6327352616083566,
+          "pooled_rde": 0.34276783877165773
+        },
+        "teacher_80": {
+          "events": 122622,
+          "classes": 8,
+          "macro_rde": 0.29120529655666166,
+          "macro_mae_m": 0.5974913684780396,
+          "pooled_rde": 0.3384770511392559
+        }
+      },
+      "common": {
+        "class_median": {
+          "events": 122622,
+          "classes": 8,
+          "macro_rde": 0.3525123690959271,
+          "macro_mae_m": 0.7931601693063917,
+          "pooled_rde": 0.3463079642604342
+        },
+        "subset_energy": {
+          "events": 122622,
+          "classes": 8,
+          "macro_rde": 0.34728884304102503,
+          "macro_mae_m": 0.7817214114347757,
+          "pooled_rde": 0.3388215796997791
+        },
+        "teacher_48": {
+          "events": 122622,
+          "classes": 8,
+          "macro_rde": 0.30419260328589337,
+          "macro_mae_m": 0.6327352616083566,
+          "pooled_rde": 0.34276783877165773
+        },
+        "teacher_80": {
+          "events": 122622,
+          "classes": 8,
+          "macro_rde": 0.29120529655666166,
+          "macro_mae_m": 0.5974913684780396,
+          "pooled_rde": 0.3384770511392559
+        }
+      }
+    },
+    {
+      "room": "tau / 14",
+      "eligible_events": 14113,
+      "available": {
+        "class_median": {
+          "events": 14113,
+          "classes": 6,
+          "macro_rde": 0.30563409055455143,
+          "macro_mae_m": 0.5377220575840646,
+          "pooled_rde": 0.2873834648237803
+        },
+        "teacher_48": {
+          "events": 14113,
+          "classes": 6,
+          "macro_rde": 0.28443534836090284,
+          "macro_mae_m": 0.5156398419141676,
+          "pooled_rde": 0.2766270605710424
+        },
+        "teacher_80": {
+          "events": 14113,
+          "classes": 6,
+          "macro_rde": 0.2636472109314025,
+          "macro_mae_m": 0.4784215755558825,
+          "pooled_rde": 0.27018012005774045
+        }
+      },
+      "common": {
+        "class_median": {
+          "events": 14113,
+          "classes": 6,
+          "macro_rde": 0.30563409055455143,
+          "macro_mae_m": 0.5377220575840646,
+          "pooled_rde": 0.2873834648237803
+        },
+        "subset_energy": {
+          "events": 14113,
+          "classes": 6,
+          "macro_rde": 0.2745627043601659,
+          "macro_mae_m": 0.4978177453939104,
+          "pooled_rde": 0.2747873298160194
+        },
+        "teacher_48": {
+          "events": 14113,
+          "classes": 6,
+          "macro_rde": 0.28443534836090284,
+          "macro_mae_m": 0.5156398419141676,
+          "pooled_rde": 0.2766270605710424
+        },
+        "teacher_80": {
+          "events": 14113,
+          "classes": 6,
+          "macro_rde": 0.2636472109314025,
+          "macro_mae_m": 0.4784215755558825,
+          "pooled_rde": 0.27018012005774045
+        }
+      }
+    },
+    {
+      "room": "tau / 4",
+      "eligible_events": 37493,
+      "available": {
+        "class_median": {
+          "events": 37493,
+          "classes": 7,
+          "macro_rde": 0.3756785622836202,
+          "macro_mae_m": 0.798698958020743,
+          "pooled_rde": 0.34265659352539724
+        },
+        "teacher_48": {
+          "events": 37493,
+          "classes": 7,
+          "macro_rde": 0.2948750341487486,
+          "macro_mae_m": 0.600291450157686,
+          "pooled_rde": 0.29582875908047757
+        },
+        "teacher_80": {
+          "events": 37493,
+          "classes": 7,
+          "macro_rde": 0.32201368223297244,
+          "macro_mae_m": 0.6633689735430739,
+          "pooled_rde": 0.31230558802546365
+        }
+      },
+      "common": {
+        "class_median": {
+          "events": 37493,
+          "classes": 7,
+          "macro_rde": 0.3756785622836202,
+          "macro_mae_m": 0.798698958020743,
+          "pooled_rde": 0.34265659352539724
+        },
+        "subset_energy": {
+          "events": 37493,
+          "classes": 7,
+          "macro_rde": 0.24794837867488614,
+          "macro_mae_m": 0.4816763847464895,
+          "pooled_rde": 0.2801373889838778
+        },
+        "teacher_48": {
+          "events": 37493,
+          "classes": 7,
+          "macro_rde": 0.2948750341487486,
+          "macro_mae_m": 0.600291450157686,
+          "pooled_rde": 0.29582875908047757
+        },
+        "teacher_80": {
+          "events": 37493,
+          "classes": 7,
+          "macro_rde": 0.32201368223297244,
+          "macro_mae_m": 0.6633689735430739,
+          "pooled_rde": 0.31230558802546365
+        }
+      }
+    },
+    {
+      "room": "tau / 6",
+      "eligible_events": 90084,
+      "available": {
+        "class_median": {
+          "events": 90084,
+          "classes": 10,
+          "macro_rde": 0.18743653190349466,
+          "macro_mae_m": 0.37107880953618305,
+          "pooled_rde": 0.19270220276111166
+        },
+        "teacher_48": {
+          "events": 90084,
+          "classes": 10,
+          "macro_rde": 0.18116459672776097,
+          "macro_mae_m": 0.3674276755506273,
+          "pooled_rde": 0.18964244586220969
+        },
+        "teacher_80": {
+          "events": 90084,
+          "classes": 10,
+          "macro_rde": 0.18379659837053003,
+          "macro_mae_m": 0.3699544301774923,
+          "pooled_rde": 0.19098998469637482
+        }
+      },
+      "common": {
+        "class_median": {
+          "events": 90084,
+          "classes": 10,
+          "macro_rde": 0.18743653190349466,
+          "macro_mae_m": 0.37107880953618305,
+          "pooled_rde": 0.19270220276111166
+        },
+        "subset_energy": {
+          "events": 90084,
+          "classes": 10,
+          "macro_rde": 0.18371191394708095,
+          "macro_mae_m": 0.3976970276802896,
+          "pooled_rde": 0.18428820893256703
+        },
+        "teacher_48": {
+          "events": 90084,
+          "classes": 10,
+          "macro_rde": 0.18116459672776097,
+          "macro_mae_m": 0.3674276755506273,
+          "pooled_rde": 0.18964244586220969
+        },
+        "teacher_80": {
+          "events": 90084,
+          "classes": 10,
+          "macro_rde": 0.18379659837053003,
+          "macro_mae_m": 0.3699544301774923,
+          "pooled_rde": 0.19098998469637482
+        }
+      }
+    },
+    {
+      "room": "tau / 7",
+      "eligible_events": 100940,
+      "available": {
+        "class_median": {
+          "events": 100940,
+          "classes": 8,
+          "macro_rde": 0.19917435115784493,
+          "macro_mae_m": 0.45561081683961224,
+          "pooled_rde": 0.22780133995538424
+        },
+        "teacher_48": {
+          "events": 100940,
+          "classes": 8,
+          "macro_rde": 0.21509679763569364,
+          "macro_mae_m": 0.5194723112413271,
+          "pooled_rde": 0.2525511385515007
+        },
+        "teacher_80": {
+          "events": 100940,
+          "classes": 8,
+          "macro_rde": 0.21488456034113604,
+          "macro_mae_m": 0.5062404564187927,
+          "pooled_rde": 0.25652725086154826
+        }
+      },
+      "common": {
+        "class_median": {
+          "events": 100940,
+          "classes": 8,
+          "macro_rde": 0.19917435115784493,
+          "macro_mae_m": 0.45561081683961224,
+          "pooled_rde": 0.22780133995538424
+        },
+        "subset_energy": {
+          "events": 100940,
+          "classes": 8,
+          "macro_rde": 0.20524072915770414,
+          "macro_mae_m": 0.49595636035480356,
+          "pooled_rde": 0.22635459953555476
+        },
+        "teacher_48": {
+          "events": 100940,
+          "classes": 8,
+          "macro_rde": 0.21509679763569364,
+          "macro_mae_m": 0.5194723112413271,
+          "pooled_rde": 0.2525511385515007
+        },
+        "teacher_80": {
+          "events": 100940,
+          "classes": 8,
+          "macro_rde": 0.21488456034113604,
+          "macro_mae_m": 0.5062404564187927,
+          "pooled_rde": 0.25652725086154826
+        }
+      }
+    },
+    {
+      "room": "tau / 9",
+      "eligible_events": 62528,
+      "available": {
+        "class_median": {
+          "events": 62528,
+          "classes": 6,
+          "macro_rde": 0.22009921080817565,
+          "macro_mae_m": 0.4319872248855425,
+          "pooled_rde": 0.22978812673854554
+        },
+        "teacher_48": {
+          "events": 62528,
+          "classes": 6,
+          "macro_rde": 0.20035345618966935,
+          "macro_mae_m": 0.4029889556521942,
+          "pooled_rde": 0.2603898244761934
+        },
+        "teacher_80": {
+          "events": 62528,
+          "classes": 6,
+          "macro_rde": 0.2030628715136467,
+          "macro_mae_m": 0.40737853485906306,
+          "pooled_rde": 0.2595277619005903
+        }
+      },
+      "common": {
+        "class_median": {
+          "events": 62528,
+          "classes": 6,
+          "macro_rde": 0.22009921080817565,
+          "macro_mae_m": 0.4319872248855425,
+          "pooled_rde": 0.22978812673854554
+        },
+        "subset_energy": {
+          "events": 62528,
+          "classes": 6,
+          "macro_rde": 0.17072867604854916,
+          "macro_mae_m": 0.3482188348821265,
+          "pooled_rde": 0.2510746182192264
+        },
+        "teacher_48": {
+          "events": 62528,
+          "classes": 6,
+          "macro_rde": 0.20035345618966935,
+          "macro_mae_m": 0.4029889556521942,
+          "pooled_rde": 0.2603898244761934
+        },
+        "teacher_80": {
+          "events": 62528,
+          "classes": 6,
+          "macro_rde": 0.2030628715136467,
+          "macro_mae_m": 0.40737853485906306,
+          "pooled_rde": 0.2595277619005903
+        }
+      }
+    }
+  ],
+  "equal_room_available": {
+    "class_median": {
+      "macro_rde": 0.27326266677625544,
+      "macro_mae_m": 0.5774586178734977
+    },
+    "teacher_48": {
+      "macro_rde": 0.2564101783843811,
+      "macro_mae_m": 0.5531277346499713
+    },
+    "teacher_80": {
+      "macro_rde": 0.2503589722990278,
+      "macro_mae_m": 0.5322739389876588
+    }
+  },
+  "equal_room_common": {
+    "class_median": {
+      "macro_rde": 0.27326266677625544,
+      "macro_mae_m": 0.5774586178734977
+    },
+    "subset_energy": {
+      "macro_rde": 0.25516795417391624,
+      "macro_mae_m": 0.5595005543139218
+    },
+    "teacher_48": {
+      "macro_rde": 0.2564101783843811,
+      "macro_mae_m": 0.5531277346499713
+    },
+    "teacher_80": {
+      "macro_rde": 0.2503589722990278,
+      "macro_mae_m": 0.5322739389876588
+    }
+  },
+  "pooled_common": {
+    "all": {
+      "class_median": {
+        "events": 828755,
+        "classes": 12,
+        "macro_rde": 0.30970346683491273,
+        "macro_mae_m": 0.6826336939360597,
+        "pooled_rde": 0.2762536575175251
+      },
+      "subset_energy": {
+        "events": 828755,
+        "classes": 12,
+        "macro_rde": 0.2702750645939769,
+        "macro_mae_m": 0.6246950930799305,
+        "pooled_rde": 0.2559594336604958
+      },
+      "teacher_48": {
+        "events": 828755,
+        "classes": 12,
+        "macro_rde": 0.27050808364279044,
+        "macro_mae_m": 0.6013111199372969,
+        "pooled_rde": 0.2605418382619776
+      },
+      "teacher_80": {
+        "events": 828755,
+        "classes": 12,
+        "macro_rde": 0.27427552179712494,
+        "macro_mae_m": 0.6030222720508279,
+        "pooled_rde": 0.25856315079833614
+      }
+    },
+    "isolated": {
+      "class_median": {
+        "events": 438880,
+        "classes": 12,
+        "macro_rde": 0.3131319275779356,
+        "macro_mae_m": 0.663212697843779,
+        "pooled_rde": 0.25215770758460754
+      },
+      "subset_energy": {
+        "events": 438880,
+        "classes": 12,
+        "macro_rde": 0.25618985449248666,
+        "macro_mae_m": 0.5660455331534598,
+        "pooled_rde": 0.24468676293500205
+      },
+      "teacher_48": {
+        "events": 438880,
+        "classes": 12,
+        "macro_rde": 0.2629480363792318,
+        "macro_mae_m": 0.5541214150730854,
+        "pooled_rde": 0.25042303072306116
+      },
+      "teacher_80": {
+        "events": 438880,
+        "classes": 12,
+        "macro_rde": 0.27185365821225177,
+        "macro_mae_m": 0.5653865518719011,
+        "pooled_rde": 0.24991875826060056
+      }
+    },
+    "overlap": {
+      "class_median": {
+        "events": 389875,
+        "classes": 12,
+        "macro_rde": 0.3160852753877618,
+        "macro_mae_m": 0.7097930420374622,
+        "pooled_rde": 0.30337832697968314
+      },
+      "subset_energy": {
+        "events": 389875,
+        "classes": 12,
+        "macro_rde": 0.2905898210060019,
+        "macro_mae_m": 0.6875206515101446,
+        "pooled_rde": 0.26864901295643595
+      },
+      "teacher_48": {
+        "events": 389875,
+        "classes": 12,
+        "macro_rde": 0.28369471362352133,
+        "macro_mae_m": 0.651321029026816,
+        "pooled_rde": 0.27193252053880895
+      },
+      "teacher_80": {
+        "events": 389875,
+        "classes": 12,
+        "macro_rde": 0.28181110680780735,
+        "macro_mae_m": 0.6411629774320714,
+        "pooled_rde": 0.2682940927591221
+      }
+    }
+  },
+  "scope": "Fold 3 only. Oracle single-source-per-class distances, other classes allowed. Compare all four methods on common rows. No detection or blending here.",
+  "checkpoint_sha256": "d02b047d1e7f15dedc1391320ce018e10a14234d3dcd4cef5bc32b74306c161c"
+}
