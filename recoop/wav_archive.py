@@ -9,6 +9,9 @@ import soundfile as sf
 class StereoAudio:
     def __init__(self,root,partial=False):
         self.root=Path(root)
+        # Match stereo_seld.features and the split manifest. Never mix an
+        # extracted tree with older clips/ZIP files in the same data root.
+        self.extracted=(self.root/'stereo_dev').is_dir()
         self.partial=partial
         self.chunk=16*1024*1024
         self.archive=self.root/'stereo_dev.zip'
@@ -19,6 +22,8 @@ class StereoAudio:
         self.handle=threading.local()
         self.refresh()
     def refresh(self):
+        if self.extracted:
+            return 0
         if (self.root/'parts').is_dir():
             for path in sorted((self.root/'parts').glob('*.clips')):
                 if path in self.read_volumes:continue

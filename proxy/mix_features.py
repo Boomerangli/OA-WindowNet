@@ -15,7 +15,7 @@ def run(a):
     assert sha(Path(__file__).with_name('augment.py'))==spec['augmentation']
     clips=calibrated_data(a)['cal']
     assert plan==make_plan(clips,seed=spec['seed'])
-    wave=StereoAudio(a.work,partial=True)
+    wave=StereoAudio(a.audio_root if a.audio_root is not None else a.work,partial=True)
     path=a.work/'mix_x.npy'
     if path.is_file() and (a.out/'mix_x.json').is_file():
         assert sha(path)==json.loads((a.out/'mix_x.json').read_bytes())['array']
@@ -40,4 +40,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     for k in ['work','manifest','out']:p.add_argument('--'+k,type=Path,required=True)
     p.add_argument('--workers',type=int,default=4)
+    p.add_argument('--audio-root',type=Path,help='Same root used by make_proxy (defaults to --work)')
     run(p.parse_args())

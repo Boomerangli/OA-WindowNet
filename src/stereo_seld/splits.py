@@ -68,7 +68,8 @@ def _validation_rooms(counts: Counter, support: dict[Room, Counter]) -> set[Room
     return set(max(pairs, key=lambda item: item[:2])[2])
 
 
-def build_split_manifest(data_root: str | Path, manifest_path: str | Path = "features/split_manifest.json") -> dict:
+def build_split_manifest(data_root: str | Path, manifest_path: str | Path | None = "features/split_manifest.json") -> dict:
+    """Read the official folds. Pass None for a read-only preflight."""
     root = Path(data_root)
     wavs = _index(root / "stereo_dev", "wav")
     csvs = _index(root / "metadata_dev", "csv")
@@ -123,16 +124,21 @@ def build_split_manifest(data_root: str | Path, manifest_path: str | Path = "fea
                            frame_support=[frame_counts[c] for c in classes],
                            clip_support=[clip_counts[c] for c in classes])
 
+    payload = json.dumps(dict(splits=splits, stats=stats), sort_keys=True, separators=(",", ":")).encode("utf-8")
+    if manifest_path is None:
+        return _decode_manifest(payload)
     path = Path(manifest_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(dict(splits=splits, stats=stats), sort_keys=True, separators=(",", ":"))
-    path.write_bytes(payload.encode("utf-8"))
+    path.write_bytes(payload)
     return load_split_manifest(path)
 
 
 def load_split_manifest(manifest_path: str | Path) -> dict:
     """Attach the SHA-256 of the exact file bytes without a self-referential field."""
-    payload = Path(manifest_path).read_bytes()
+    return _decode_manifest(Path(manifest_path).read_bytes())
+
+
+def _decode_manifest(payload: bytes) -> dict:
     manifest = json.loads(payload)
     manifest["manifest_sha256"] = hashlib.sha256(payload).hexdigest()
     return manifest

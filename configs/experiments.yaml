@@ -1,0 +1,69 @@
+audio:
+  sr: 24000
+  n_samples: 120000
+  hop_length: 480
+  win_length: 960
+  n_fft: 1024
+  nb_mels: 64
+  feature_frames: 251
+  label_frames: 50
+  nb_classes: 13
+
+channel_presets:
+  lr: [L_mel, R_mel]
+  lr_ms: [L_mel, R_mel, M_mel, S_mel]
+  lr_ims: [L_mel, R_mel, I_MS]
+  lr_msc: [L_mel, R_mel, MSC_LR]
+  lr_eig: [L_mel, R_mel, EIG_COH]
+  lr_ims_eig: [L_mel, R_mel, I_MS, EIG_COH]
+
+stage1:
+  seed: 42
+  arms: [M0, M1, M2, M3, M4a, M4b, M5_noacs, M5, M6]
+stage2:
+  seeds: [102, 202]
+  arms: [M1, M2, M3, M4a, M4b, M5_noacs, M5, M6]
+
+common: &common
+  model: BaselineSELDNet
+  channel_preset: lr
+  acs: false
+  lr: 1.0e-3
+  batch_size: 256
+  drop_last: true
+  selection_metric: f20
+  selection_tie_break: ">="
+
+experiments:
+  M0:
+    <<: *common
+    normalize: false
+    split_mode: official_all_fold3
+    optimizer: adam
+    wd: 0.0
+    scheduler: none
+    epochs: 200
+    amp: false
+    selection_split: dev_test
+    eval_policy: official_compat
+    checkpoints: [official_best_devtest, last]
+  M1: &strict
+    <<: *common
+    normalize: true
+    split_mode: room_val
+    optimizer: adamw
+    wd: 1.0e-4
+    scheduler: cosine
+    eta_min: 1.0e-5
+    grad_clip: 2.0
+    epochs: 120
+    selection_split: inner_val
+    eval_policy: full_50_frames
+    checkpoints: [best, last]
+  M2: {<<: *strict, channel_preset: lr_ms}
+  M3: {<<: *strict, channel_preset: lr_ims}
+  M4a: {<<: *strict, channel_preset: lr_msc}
+  M4b: {<<: *strict, channel_preset: lr_eig}
+  M5_noacs: {<<: *strict, channel_preset: lr_ims_eig}
+  M5: {<<: *strict, channel_preset: lr_ims_eig, acs: true}
+  M6: {<<: *strict, channel_preset: lr_ims_eig, acs: true, model: PhysicsGatedSELD}

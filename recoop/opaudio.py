@@ -14,8 +14,11 @@ throughput. Use float32 to match the precision in the authors' front end.
 """
 
 from dataclasses import dataclass
+import hashlib
+import json
 from pathlib import Path
 from typing import Mapping
+from zipfile import BadZipFile
 
 import torch
 from torch import nn
@@ -37,6 +40,7 @@ OFFICIAL = Architecture()
 ADAPTER = "encoder_wrapper.audio_adapter."
 FUSION = "encoder_wrapper.fusion_model."
 FILTERS = ((10, 5), (3, 2), (3, 2), (3, 2), (3, 2), (2, 2), (2, 2))
+SUBSET_HASHES = "audio_sha256.json"
 
 
 def audio_shapes(arch=OFFICIAL):
@@ -77,6 +81,77 @@ def audio_shapes(arch=OFFICIAL):
     pair(FUSION + "audio_layer_norm", d)
     pair("audio_proj", d, d)
     return spec
+
+
+def _file_digest(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _audio_array(path, key, shape):
+    """Map a single NPY from the official FP32/LongStorage export."""
+    import numpy as np
+
+    try:
+        arr = np.load(path, mmap_mode="r", allow_pickle=False)
+    except (OSError, EOFError, ValueError, TypeError, OverflowError, BadZipFile) as exc:
+        raise ValueError(f"{path}: cannot read audio tensor ({exc})") from exc
+    if not isinstance(arr, np.memmap):
+        if hasattr(arr, "close"):
+            arr.close()
+        raise ValueError(f"{path}: expected a single NPY array")
+    dtype = np.dtype("<i8" if key == ADAPTER + "rp_bucket" else "<f4")
+    if arr.shape != shape or arr.dtype != dtype:
+        raise ValueError(f"{path}: expected {shape} {dtype}, got {arr.shape} {arr.dtype}")
+    if arr.offset + arr.nbytes != path.stat().st_size:
+        raise ValueError(f"{path}: unexpected file length")
+    return arr
+
+
+def validate_audio_subset(path, arch=OFFICIAL):
+    """Check every required audio tensor, returning the number verified.
+
+    New exports include SHA-256 hashes covering the NPY headers and payloads.
+    Legacy exports without that file get the same structural and numeric checks.
+    The caller handles the separate checkpoint version marker.
+    """
+    import numpy as np
+
+    root = Path(path)
+    spec = audio_shapes(arch)
+    manifest = root / SUBSET_HASHES
+    hashes = None
+    if manifest.exists():
+        try:
+            hashes = json.loads(manifest.read_bytes())
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"{manifest}: invalid tensor digest file") from exc
+        if not isinstance(hashes, dict) or hashes.keys() != spec.keys():
+            raise ValueError(f"{manifest}: incomplete or unexpected tensor list")
+    for key, shape in spec.items():
+        file = root / (key + ".npy")
+        arr = _audio_array(file, key, shape)
+        try:
+            if key == ADAPTER + "rp_bucket":
+                limit = spec[ADAPTER + "rel_pos_table_list.0.weight"][0]
+                if arr.min() < 0 or arr.max() >= limit:
+                    raise ValueError(f"{file}: relative position index outside [0, {limit})")
+            else:
+                flat = arr.ravel(order="K")
+                try:
+                    for start in range(0, flat.size, 1 << 20):
+                        if not np.isfinite(flat[start:start + (1 << 20)]).all():
+                            raise ValueError(f"{file}: nonfinite audio weight")
+                finally:
+                    del flat
+        finally:
+            del arr  # Release each read-only mapping before opening the next tensor.
+        if hashes is not None and _file_digest(file) != hashes[key]:
+            raise ValueError(f"{file}: SHA-256 mismatch")
+    return len(spec)
 
 
 def audio_state_dict(checkpoint: Mapping, arch=OFFICIAL):

@@ -41,15 +41,23 @@ python rescore_predictions.py --metadata metadata_dev.zip
 
 ## 3. 从公开数据与预训练权重重跑
 
-请先阅读 [PIPELINE.md](PIPELINE.md)，准备解压数据、冻结权重和 Linux CUDA 环境。以下命令只检查源文件和执行顺序，列出缺少的外部资源。
+先在仓库根目录查看执行顺序及缺少的输入。查看计划只需 Python 标准库。
 
 ~~~bash
 python run_pipeline.py --dry-run
 ~~~
 
-完整运行需要显式指定执行选项，首次运行应使用干净目录。入口重新提取特征、运行预训练主干、训练辅助模型、组合输出并评测，同时将新结果与归档统计隔离。完整流程计算成本较高，且硬件及依赖版本会影响结果。
+安装完整依赖后，可以在 CPU 上运行离线测试。测试使用临时数据和小型模型，覆盖主流程参数、配置读取、音频来源、权重下载与校验、编码器、OADE 分流、轨迹处理和 TAWL 窗口学习。测试不会下载数据或启动训练。
 
 ~~~bash
+python -m pip install -r requirements.txt
+python -B -m unittest discover -s tests -v
+~~~
+
+按照 [PIPELINE.md](PIPELINE.md) 准备数据与预训练权重。先运行输入检查，通过后再在支持 BF16 的 Linux CUDA 环境启动完整流程。入口重新提取特征、运行预训练主干、训练辅助模型、组合输出并评测。新结果保存在独立的 oa_run 目录。硬件和依赖版本会影响训练结果。
+
+~~~bash
+python run_pipeline.py --check-inputs
 python run_pipeline.py --execute
 ~~~
 
@@ -70,6 +78,7 @@ python run_pipeline.py --execute
 ## 5. 主要文件
 
 - src/stereo_seld 负责划分、声学特征和配对计分。recoop 包含主干网络、语义编码与推理。
+- configs/experiments.yaml 为 load_config 和 resolve_experiment 提供原始特征配置与早期 M0–M6 参数。论文使用的基线为 ReCoOP，四组模块组合由 run_pipeline.py 组织。早期模型名称仅供配置接口兼容使用。
 - acoustic、shift、second_semantic 生成参考距离及相关中间结果。energy_adapt、spatial_physics 训练和验证声学回归器。
 - trajectory/router.py 实现 OADE 分流。trajectory/motion.py 负责连续轨迹平滑。
 - proxy/sector_head.py 定义角窗监督与卷积网络，proxy/decision.py 完成方位校准。

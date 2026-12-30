@@ -1,6 +1,7 @@
 """OA-WindowNet, from extracted public data and public checkpoints to cluster scores.
 
 Default: inspect sources and print the plan without running model code.
+Check external data and checkpoints on CPU: python run_pipeline.py --check-inputs
 Explicit execution: python run_pipeline.py --execute   (Linux, BF16 CUDA).
 """
 from pathlib import Path
@@ -23,7 +24,7 @@ ETAG = "6D40078154FCC32B4DED6942F2FF3596-400"
 POLICIES = ("full_50_frames", "official_compat")
 SOURCE = {
     "src/stereo_seld": "__init__ config features splits paired_compare",
-    "recoop": "activity calibrate calibrate_distance checkpoints evaluate make_semantic "
+    "recoop": "activity calibrate calibrate_distance checkpoints describe_op evaluate fetch_audio get_pair make_semantic "
               "opaudio pipeline range_followup recfeatures recmetrics refine views wav_archive",
     "recoop/recmodels": "__init__ conformer model resnet",
     "acoustic": "acoustic_distance transfer",
@@ -55,6 +56,7 @@ def save(p, obj):
 
 
 def inspect_sources(root):
+    require((root/"configs/experiments.yaml").is_file(), "Missing configs/experiments.yaml")
     for folder, names in SOURCE.items():
         for name in names.split():
             original = Path(folder)/(name+".py")
@@ -64,8 +66,11 @@ def inspect_sources(root):
 
 
 def check_manifest():
-    require(sha(M) == MANIFEST, "Use the official v1.1.0 split and directory layout.")
-    s = read(M)["splits"]
+    validate_split(sha(M), read(M)["splits"])
+
+
+def validate_split(digest, s):
+    require(digest == MANIFEST, "Use the official v1.1.0 split and directory layout.")
     require([len(s[k]) for k in ("inner_train", "inner_val", "dev_test")] == [12758,3456,13786],
             "Unexpected split sizes")
     require(len(s["inner_val"] + s["inner_train"][::8]) == 5051, "Wrong calibration sample")
@@ -107,7 +112,6 @@ def prepare_proxy():
     require(read(R/"router/locked.json")["routes"] == {"isolated":"subset_energy","overlap":"teacher_80"},
             "Training-side routes differ from the report. No substitute is selected.")
     PX.mkdir()
-    (PX/"stereo_dev").symlink_to((D/"stereo_dev").resolve(), target_is_directory=True)
     for label, folder in (("Routed","router"), ("Track","motion")):
         file = label+".npz"
         require(sha(W/file) == read(R/folder/"predicted.json")["files"][label], "Prediction changed")
@@ -239,7 +243,7 @@ def plan(sem):
     def sector(stage):
         run(module("proxy","sector_runs"),"--stage",stage,*common,"--features",F,"--epochs",20)
     views("mix",8)
-    run(module("proxy","mix_features"),*proxy_args,"--manifest",M)
+    run(module("proxy","mix_features"),*proxy_args,"--manifest",M,"--audio-root",D)
     sector("fit")
     sector("mix")
     run(module("proxy","proxy_fit"),*proxy_args,*split)
@@ -254,51 +258,88 @@ def plan(sem):
     return steps
 
 
-def preflight(sem):
-    require(sys.platform.startswith("linux") and sys.version_info >= (3,11) and __debug__,
-            "Use Linux, Python 3.11+ without -O")
-    require(not RUN.exists() and not RUN.is_symlink(), "oa_run must be a new directory")
+def check_encoder(sem):
+    """Check the same keys used by the model, without moving them to CUDA."""
     import torch
-    require(torch.cuda.is_available() and torch.cuda.is_bf16_supported(), "BF16 CUDA required")
+    from opaudio import audio_state_dict, validate_audio_subset
+    if sem.is_dir():
+        marker = sem/"complete"
+        require(marker.is_file() and marker.read_bytes().strip() == ETAG.encode(),
+                f"{marker}: incomplete audio subset. Re-run fetch_audio.py from weights/.")
+        return validate_audio_subset(sem)
+    require(sem.stat().st_size == 15556854388, f"{sem}: unexpected ONE-PEACE file size")
+    state = torch.load(sem, map_location="cpu", weights_only=True, mmap=True)
+    return len(audio_state_dict(state))
+
+
+def check_recordings(root, splits):
+    import soundfile as sf
+    from stereo_seld.config import AUDIO
+    for rows in splits.values():
+        for row in rows:
+            path = root/row["wav"]
+            info = sf.info(path)
+            require((info.samplerate, info.frames, info.channels) == (AUDIO["sr"], AUDIO["n_samples"], 2),
+                    f"{path}: expected 24 kHz, 120000 samples, stereo")
+
+
+def check_inputs(sem):
+    from stereo_seld.config import load_config
+    from stereo_seld.splits import build_split_manifest
     from checkpoints import _FILES, _verify
+    load_config()
     for name, size, digest in _FILES:
         _verify(WEIGHTS/name,size,digest)
-    if sem.is_dir():
-        require((sem/"complete").read_text().strip() == ETAG, "Check the audio encoder extraction marker")
-    else:
-        require(sem.stat().st_size == 15556854388, "Unexpected ONE-PEACE file size")
+    print("Verified ReCoOP pair. ONE-PEACE audio tensors:", check_encoder(sem), flush=True)
     for name,digest in (("stereo_dev.zip","801ce0507b57316f9dc2d886847d17c9"),
                         ("metadata_dev.zip","b8bbedd3bb680502f8e39e28f2f2e495")):
         archive = D/name
         if archive.exists():
             with archive.open("rb") as f:
                 require(hashlib.file_digest(f,"md5").hexdigest() == digest, "Archive changed: "+name)
+    print("Checking extracted fold layout, labels and WAV headers...", flush=True)
+    manifest = build_split_manifest(D, None)
+    validate_split(manifest["manifest_sha256"], manifest["splits"])
+    check_recordings(D, manifest["splits"])
+    print("Checked the official split and 30000 WAV headers.", flush=True)
+
+
+def preflight(sem):
+    require(sys.platform.startswith("linux"), "Use Linux for --execute")
+    require(not RUN.exists() and not RUN.is_symlink(), "Save or move your existing oa_run directory first")
+    import torch
+    require(torch.cuda.is_available() and torch.cuda.is_bf16_supported(), "BF16 CUDA required")
+    check_inputs(sem)
     RUN.mkdir()
-    inspect_sources(ROOT)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="Inspect and print only (default)")
+    mode.add_argument("--check-inputs", action="store_true", help="Validate local data and weights on CPU, then exit")
     mode.add_argument("--execute", action="store_true", help="Start a fresh Linux CUDA run")
     parser.add_argument("--layout",type=Path,help="Source tree to inspect, dry run only")
     args = parser.parse_args()
-    if args.execute and args.layout is not None:
-        parser.error("--layout cannot be used with --execute")
+    if (args.execute or args.check_inputs) and args.layout is not None:
+        parser.error("--layout is for dry runs only")
     root = args.layout.resolve() if args.layout else ROOT
     inspect_sources(root)
-    sem = WEIGHTS/"audio_tensors"
-    if not (root/sem).is_dir() and (root/WEIGHTS/"one-peace.pt").is_file():
-        sem = WEIGHTS/"one-peace.pt"
-    missing = [str(p) for p in (D/"stereo_dev",D/"metadata_dev",WEIGHTS/"doa.pth",WEIGHTS/"sde.pth",sem)
-               if not (root/p).exists()]
+    subset, full = WEIGHTS/"audio_tensors", WEIGHTS/"one-peace.pt"
+    sem = full if not (root/subset).is_dir() and (root/full).is_file() else subset
+    missing = [str(p) for p in (D/"stereo_dev",D/"metadata_dev") if not (root/p).is_dir()]
+    missing += [str(p) for p in (WEIGHTS/"doa.pth", WEIGHTS/"sde.pth") if not (root/p).is_file()]
+    if sem == subset and not (root/subset).is_dir():
+        missing.append("weights/audio_tensors/ or weights/one-peace.pt")
     steps = plan(sem)
-    print("EXECUTE" if args.execute else "DRY RUN",len(steps),"steps. Working directory: package root.")
+    print("EXECUTE" if args.execute else "CHECK INPUTS" if args.check_inputs else "DRY RUN",
+          len(steps),"steps. Working directory: package root.", flush=True)
     if missing:
-        print("External inputs absent:",", ".join(missing))
-    if args.execute:
-        require(not missing,"Prepare public data and weights first")
+        print("External inputs absent:",", ".join(missing), flush=True)
+    if args.execute or args.check_inputs:
+        if missing:
+            parser.error("Prepare the public data and weights first. See PIPELINE.md.")
+        require(sys.version_info >= (3,11) and __debug__, "Use Python 3.11+ without -O")
         os.chdir(ROOT)
         sys.dont_write_bytecode = True
         paths = [str(ROOT/"src")] + [str(ROOT/d) for d in SOURCE if "/" not in d]
@@ -306,6 +347,10 @@ def main():
         os.environ.pop("PYTHONOPTIMIZE",None)
         os.environ.update(PYTHONPATH=os.pathsep.join(paths),PYTHONDONTWRITEBYTECODE="1",
                           OMP_NUM_THREADS="1",OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1",NUMBA_NUM_THREADS="1")
+        if args.check_inputs:
+            check_inputs(sem)
+            print("Inputs OK. No training or inference was run.")
+            return
         preflight(sem)
     for i,step in enumerate(steps,1):
         desc = "["+step.__name__+"]" if callable(step) else shlex.join(("python","-B","-u",*step))
